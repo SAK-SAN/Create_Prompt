@@ -31,8 +31,9 @@ if st.button("プロンプトを生成する", type="primary"):
         # st.spinnerを使うと、処理中にぐるぐる回るローディングアニメーションが出ます
         with st.spinner("AIがプロンプトを構造化しています..."):
             try:
-                # Gemini APIのエンドポイントURL（モデルは最新のgemini-2.5-flash）
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+                # Geminiのモデル選択はここ！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！
+                # Gemini APIのエンドポイントURL（モデルは最新のgemini-3.1-flash-lite）
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={api_key}"
                 
                 # AIへ渡すメタプロンプトの組み立て
                 meta_prompt = textwrap.dedent(f"""# Role
