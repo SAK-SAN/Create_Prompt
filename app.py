@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 import textwrap
 import os
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
 
 # load_dotenv()
 
