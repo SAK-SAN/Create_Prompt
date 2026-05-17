@@ -4,6 +4,8 @@ import textwrap
 import os
 from dotenv import load_dotenv
 
+# load_dotenv()
+
 # 1. ページの基本設定（ブラウザのタブに表示される名前やアイコン）
 st.set_page_config(page_title="プロンプト自動生成ツール", layout="centered", page_icon="🧙‍♂️")
 
@@ -13,8 +15,8 @@ st.write("簡単な指示を入力するだけで、構造化された高品質�
 
 # 3. APIキーの読み込み（ローカル用の.env、またはStreamlit CloudのSecrets機能から自動取得）
 # os.environ.getは、システムに保存された環境変数の値を取り出す関数です
-# api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
-api_key=os.getenv("GEMINI_API_KEY") #.envファイルからAPIキーを取得
+api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+# api_key=os.getenv("GEMINI_API_KEY") #.envファイルからAPIキーを取得
 
 # 4. ユーザーからの入力を受け付けるテキストエリア
 user_input = st.text_area("どんなプロンプトを作りたいですか？", placeholder="例：小学生にもわかるように量子力学を解説するAIアシスタント", height=100)
