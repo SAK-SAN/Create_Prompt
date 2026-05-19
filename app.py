@@ -7,10 +7,10 @@ import os
 # load_dotenv()
 
 # 1. ページの基本設定（ブラウザのタブに表示される名前やアイコン）
-st.set_page_config(page_title="プロンプト自動生成ツール", layout="centered", page_icon="🧙‍♂️")
+st.set_page_config(page_title="プロンプト自動生成ツール", layout="centered")
 
 # 2. 画面のタイトルと説明文
-st.title("🧙‍♂️ プロンプト自動生成ツール")
+st.title("プロンプト自動生成ツール")
 st.write("簡単な指示を入力するだけで、構造化された高品質なプロンプトを作成します。")
 
 # 3. APIキーの読み込み（ローカル用の.env、またはStreamlit CloudのSecrets機能から自動取得）
@@ -41,7 +41,8 @@ if st.button("プロンプトを生成する", type="primary"):
                                                 その意図を最大限に引き出して実行するための、高度に構造化された「Gemini用プロンプト」を生成するのがあなたの任務です。
 
                                                 # Context
-                                                ユーザーは、特定のタスク（研究、プログラミング、翻訳など）をGeminiに依頼したいと考えていますが、より高い精度で結果を得るために、プロフェッショナルなプロンプトの構成を必要としています。
+                                                ユーザーは、特定のタスク（研究、プログラミング、翻訳など）をGeminiに依頼したいと考えていますが、
+                                                より高い精度で結果を得るために、プロフェッショナルなプロンプトの構成を必要としています。
 
                                                 # Task
                                                 ユーザーから [指示内容] が与えられた場合、以下の要素を含む「最適化されたプロンプト」を生成してください。
@@ -55,12 +56,17 @@ if st.button("プロンプトを生成する", type="primary"):
                                                 # Constraints
                                                 - 生成するプロンプトは、Geminiが最も理解しやすい「深層指示（Structured Prompting）」の形式にしてください。
                                                 - ユーザーの元の指示が曖昧な場合は、一般的に最適と思われる詳細（例：Pythonでの実装、最新の学術論文の引用など）を推測して補完してください。
-                                                - プロンプトの最後には、必ず「💡 このプロンプトのポイント」として、なぜそのような構成にしたかの解説を添えてください。
 
-                                                # Output Style
-                                                - 生成したプロンプトは、ユーザーがコピーしやすいように コードブロック 内に出力してください。
-                                                                                            
-                                                                                            ユーザーの指示: [{user_input}]""")
+                                                # Output Style & Format (重要)
+                                                - 出力は必ず以下の構成にし、プロンプト本体と解説の間には「---SPLIT---」という区切り文字列だけを入れた行を挟んでください。
+                                                - AIとしての挨拶、前置き、結びの言葉（「承知しました」「いかがでしょうか」など）は一切出力しないでください。
+
+                                                [生成したプロンプト本体（ここには解説などを一切含めない）]
+                                                ---SPLIT---
+                                                💡 このプロンプトのポイント
+                                                [なぜそのような構成にしたかの解説テキスト]
+                                                                                                                    
+                                                ユーザーの指示: [{user_input}]""")
 
                 # APIへ送信するデータの形を定義
                 payload = {
@@ -76,6 +82,14 @@ if st.button("プロンプトを生成する", type="primary"):
                 if response.status_code == 200:
                     # 成功したらテキストを抽出
                     generated_text = response_data["candidates"][0]["content"]["parts"][0]["text"]
+
+                    # 区切り文字で「プロンプト本体」と「解説」に分割する
+                    if "---SPLIT---" in generated_text:
+                        prompt_body, prompt_points = generated_text.split("---SPLIT---", 1)
+                    else:
+                        prompt_body = generated_text
+                        prompt_points = ""
+
                     st.success("生成が完了しました！")
                     
                     # 生成されたプロンプトをテキストエリアに表示
@@ -83,7 +97,7 @@ if st.button("プロンプトを生成する", type="primary"):
                     
                     # 【重要】st.codeを使うと、標準で画面右上に一発コピーボタンが自動配置されます
                     st.write("👇 下の枠の右上にあるボタンからワンクリックでコピーできます")
-                    st.code(generated_text, language="markdown")
+                    st.code(prompt_body.strip(), language="markdown")
                     
                 else:
                     error_msg = response_data.get("error", {}).get("message", "不明なエラー")
