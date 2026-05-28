@@ -5,6 +5,23 @@ import os
 # from dotenv import load_dotenv
 
 # load_dotenv()
+def get_gemini_models(api_key):
+    try:
+        # モデル一覧を取得するエンドポイント
+        list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+        res = requests.get(list_url)
+        if res.status_code == 200:
+            data = res.json()
+            # generateContent（テキスト生成）に対応しているモデルのみを抽出
+            models = [
+                m["name"] for m in data.get("models", []) 
+                if "generateContent" in m.get("supportedGenerationMethods", [])
+            ]
+            return models
+        else:
+            return []
+    except Exception:
+        return []
 
 # 1. ページの基本設定（ブラウザのタブに表示される名前やアイコン）
 st.set_page_config(page_title="プロンプト自動生成ツール", layout="centered")
@@ -17,6 +34,30 @@ st.write("簡単な指示を入力するだけで、構造化された高品質�
 # os.environ.getは、システムに保存された環境変数の値を取り出す関数です
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 # api_key=os.getenv("GEMINI_API_KEY") #.envファイルからAPIキーを取得
+
+selected_model = None
+if api_key:
+    with st.spinner("利用可能なGeminiモデルを確認中..."):
+        available_models = get_gemini_models(api_key)
+    
+    if available_models:
+        # デフォルトで「gemini-3.1-flash-lite」や「gemini-2.5-flash」などがあればそれを初期値にするロジック
+        default_index = 0
+        for i, m in enumerate(available_models):
+            if "gemini-3.1-flash-lite" in m:
+                default_index = i
+                break
+        
+        selected_model = st.selectbox(
+            "使用するAIモデルを選択してください（APIから自動取得）",
+            options=available_models,
+            index=default_index
+        )
+    else:
+        st.warning("モデル一覧の取得に失敗しました。デフォルトのモデルを使用します。")
+        selected_model = "models/gemini-3.1-flash-lite"
+else:
+    st.error("APIキーが設定されていないため、モデル一覧を取得できません。")
 
 # 4. ユーザーからの入力を受け付けるテキストエリア
 user_input = st.text_area("どんなプロンプトを作りたいですか？", placeholder="例：小学生にもわかるように量子力学を解説するAIアシスタント", height=100)
@@ -33,7 +74,7 @@ if st.button("プロンプトを生成する", type="primary"):
             try:
                 # Geminiのモデル選択はここ！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！
                 # Gemini APIのエンドポイントURL（モデルは最新のgemini-3.1-flash-lite）
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={api_key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/{selected_model}:generateContent?key={api_key}"
                 
                 # AIへ渡すメタプロンプトの組み立て
                 meta_prompt = textwrap.dedent(f"""# Role
